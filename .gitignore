@@ -45,3 +45,5 @@ next-env.d.ts
 /dist
 
 /db/prisma-prod.ts
+# Teacher data exports from scripts/export-teacher-data.ts (contain student data)
+/exports/

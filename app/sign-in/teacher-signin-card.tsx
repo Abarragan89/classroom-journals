@@ -16,6 +16,9 @@ export default function TeacherSignInCard({ changeTab }: { changeTab: () => void
                 </TabsList>
             </CardHeader>
             <CardContent>
+                <p className="text-sm text-center mb-4 rounded-md border p-3">
+                    JotterBlog is closing on <strong>January 29, 2027</strong>. New accounts are no longer being created, but existing teachers can still sign in.
+                </p>
                 <Suspense fallback={<Skeleton className="h-10 w-full mt-1" />}>
                     <GoogleButton />
                 </Suspense>
