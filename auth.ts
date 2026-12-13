@@ -188,6 +188,34 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         maxAge: 30 * 24 * 60 * 60 // 30 days 
     },
     callbacks: {
+        // JotterBlog is shutting down (closes Jan 29, 2027): no new teacher accounts.
+        // Existing teachers can still sign in so they can save their data before the site closes.
+        // Returning false raises AccessDenied: Google sign-in lands on /sign-in?error=AccessDenied,
+        // and the magic link form shows its own message (see signInWithMagicLink).
+        async signIn({ user, account }) {
+            // Students sign in with a class code + password; teachers create those accounts.
+            if (account?.type === 'credentials') return true;
+
+            if (account?.provider === 'google') {
+                const linkedAccount = await prisma.account.findUnique({
+                    where: {
+                        provider_providerAccountId: {
+                            provider: 'google',
+                            providerAccountId: account.providerAccountId,
+                        },
+                    },
+                    select: { userId: true },
+                });
+                if (linkedAccount) return true;
+            }
+
+            if (!user?.email) return false;
+            const existingUser = await prisma.user.findUnique({
+                where: { email: user.email },
+                select: { id: true },
+            });
+            return !!existingUser;
+        },
         // user only comes back when loggin in with  GOogle
         async session({ session, token }) {
             if (session.user) {

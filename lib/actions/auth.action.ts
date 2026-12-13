@@ -1,6 +1,7 @@
 'use server';
 import { signInFormSchema } from "../validators";
 import { signIn, signOut } from "@/auth";
+import { AuthError } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { redirect } from "next/navigation";
@@ -17,6 +18,10 @@ export async function signInWithMagicLink(prevState: unknown, formData: FormData
         // redirect is part of the normal flow and this lets Auth handle the redirect without crashing
         if (isRedirectError(error)) {
             throw error
+        }
+        // Raised by the signIn callback in auth.ts when no account exists for this email
+        if (error instanceof AuthError && error.type === 'AccessDenied') {
+            return { success: false, message: "JotterBlog is closing and isn't accepting new accounts. If you already have one, use the email you signed up with." }
         }
         return { success: false, message: 'Invalid email or password' }
     }
